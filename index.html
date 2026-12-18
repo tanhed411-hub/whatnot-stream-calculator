@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whatnot stream calculator</title>
+<style>
+  :root {
+    --bg: #f4f5f2; --card: #ffffff; --ink: #1c2321; --muted: #5d6965; --line: #dfe3df;
+    --accent: #0f6b5c; --accent-soft: #e3f1ee; --bad: #a8321f; --warn-bg: #fff4d6; --warn-ink: #5c4500;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141817; --card: #1e2423; --ink: #e9eeec; --muted: #9aa7a3; --line: #323b39;
+      --accent: #5fc9b5; --accent-soft: #1d3530; --bad: #ff8f7a; --warn-bg: #3a3011; --warn-ink: #f2dc98;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 16px 14px 48px; }
+  h1 { font-size: 1.4rem; margin: 6px 0 2px; }
+  .sub { color: var(--muted); font-size: .9rem; margin: 0 0 14px; }
+  .grid { display: grid; gap: 14px; grid-template-columns: 1fr; }
+  @media (min-width: 860px) { .grid { grid-template-columns: 1fr 1fr; align-items: start; } .sticky { position: sticky; top: 12px; } }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+  h2 { font-size: 1rem; margin: 0 0 10px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; }
+  .row label { flex: 1; font-size: .93rem; }
+  .row small { display: block; color: var(--muted); font-size: .78rem; }
+  input[type=number], select {
+    width: 108px; padding: 8px; font: inherit; text-align: right; color: var(--ink);
+    background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+  select { width: 168px; text-align: left; }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  details summary { cursor: pointer; font-weight: 600; font-size: .93rem; padding: 4px 0; }
+  .big { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 4px; }
+  .stat { background: var(--accent-soft); border-radius: 10px; padding: 10px 12px; }
+  .stat .k { font-size: .78rem; color: var(--muted); }
+  .stat .v { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .neg { color: var(--bad); }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  td { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: .93rem; }
+  td:last-child { text-align: right; white-space: nowrap; }
+  tr.total td { font-weight: 700; border-bottom: 0; padding-top: 9px; }
+  tr.indent td:first-child { padding-left: 14px; color: var(--muted); }
+  .note { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 10px 12px; font-size: .88rem; }
+  .note ul { margin: 6px 0 0; padding-left: 18px; }
+  .note li { margin-bottom: 4px; }
+  .foot { color: var(--muted); font-size: .8rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Whatnot stream calculator</h1>
+  <p class="sub">Magic: The Gathering spots, selling from Idaho. Rates as researched December 2026; change any number.</p>
+
+  <div class="grid">
+    <div>
+      <section>
+        <h2>The show</h2>
+        <div class="row"><label for="spots">Spots (cards) in the pool</label><input id="spots" type="number" min="1" step="1" value="100"></div>
+        <div class="row"><label for="price">Average price per spot ($)<small>What spots actually sell for, not the asking price</small></label><input id="price" type="number" min="0" step="0.5" value="10"></div>
+        <div class="row"><label for="sell">Spots that sell (%)</label><input id="sell" type="number" min="0" max="100" step="5" value="100"></div>
+        <div class="row"><label for="buyers">Different buyers<small>Fewer buyers means more bundled shipments</small></label><input id="buyers" type="number" min="1" step="1" value="40"></div>
+      </section>
+
+      <section>
+        <h2>The cards</h2>
+        <div class="row"><label for="hits">High-ticket cards</label><input id="hits" type="number" min="0" step="1" value="10"></div>
+        <div class="row"><label for="hitVal">Average market value of a high-ticket card ($)</label><input id="hitVal" type="number" min="0" step="1" value="40"></div>
+        <div class="row"><label for="floorVal">Average market value of every other card ($)</label><input id="floorVal" type="number" min="0" step="0.25" value="4"></div>
+        <div class="row"><label for="costPct">What you pay for cards (% of market value)</label><input id="costPct" type="number" min="0" max="200" step="5" value="60"></div>
+      </section>
+
+      <section>
+        <h2>Shipping, supplies and extras</h2>
+        <div class="row"><label for="shipMode">Shipping option<small>The buyer pays shipping either way</small></label>
+          <select id="shipMode">
+            <option value="ground">Ground Advantage (tracked)</option>
+            <option value="env">Envelope where eligible</option>
+          </select></div>
+        <div class="row"><label for="supPkg">Supplies per package ($)<small>Mailer, sleeve, toploader, label</small></label><input id="supPkg" type="number" min="0" step="0.05" value="0.35"></div>
+        <div class="row"><label for="supCard">Supplies per extra card in a package ($)</label><input id="supCard" type="number" min="0" step="0.01" value="0.13"></div>
+        <div class="row"><label for="gCount">Giveaways in the show</label><input id="gCount" type="number" min="0" step="1" value="3"></div>
+        <div class="row"><label for="gShip">Shipping you pay per giveaway ($)</label><input id="gShip" type="number" min="0" step="0.01" value="4.47"></div>
+        <div class="row"><label for="gCard">Card cost per giveaway ($)</label><input id="gCard" type="number" min="0" step="0.25" value="1"></div>
+        <div class="row"><label for="promo">Paid promotion for the show ($)</label><input id="promo" type="number" min="0" step="5" value="0"></div>
+      </section>
+
+      <section>
+        <details>
+          <summary>Rates (change only if Whatnot changes them)</summary>
+          <div class="row"><label for="comm">Whatnot commission (% of item price)</label><input id="comm" type="number" min="0" step="0.25" value="8"></div>
+          <div class="row"><label for="procPct">Payment processing (% of item + shipping + tax)</label><input id="procPct" type="number" min="0" step="0.1" value="2.9"></div>
+          <div class="row"><label for="procFix">Payment processing per sale ($)</label><input id="procFix" type="number" min="0" step="0.05" value="0.30"></div>
+          <div class="row"><label for="taxRate">Average buyer sales tax (%)<small>Whatnot collects and remits this, not you</small></label><input id="taxRate" type="number" min="0" step="0.5" value="7"></div>
+          <div class="row"><label for="fedPct">Your federal income tax bracket (%)</label><input id="fedPct" type="number" min="0" step="1" value="12"></div>
+          <div class="row"><label for="idPct">Idaho income tax (%)</label><input id="idPct" type="number" min="0" step="0.1" value="5.3"></div>
+        </details>
+      </section>
+    </div>
+
+    <div class="sticky">
+      <section>
+        <h2>Result for one show</h2>
+        <div class="big">
+          <div class="stat"><div class="k">Profit before income tax</div><div class="v" id="oProfit">$0</div></div>
+          <div class="stat"><div class="k">Profit as % of sales</div><div class="v" id="oMargin">0%</div></div>
+          <div class="stat"><div class="k">Whatnot fees</div><div class="v" id="oFees">$0</div></div>
+          <div class="stat"><div class="k">Fees as % of sales</div><div class="v" id="oFeePct">0%</div></div>
+        </div>
+        <table>
+          <tr><td>Sales (<span id="oSold">0</span> spots)</td><td id="oSales"></td></tr>
+          <tr class="indent"><td>Commission</td><td id="oComm"></td></tr>
+          <tr class="indent"><td>Processing, percentage part</td><td id="oProcP"></td></tr>
+          <tr class="indent"><td>Processing, per-sale part</td><td id="oProcF"></td></tr>
+          <tr class="indent"><td>Giveaway shipping</td><td id="oGShip"></td></tr>
+          <tr><td>Whatnot payout to you</td><td id="oPayout"></td></tr>
+          <tr class="indent"><td>Cost of the cards sold</td><td id="oCards"></td></tr>
+          <tr class="indent"><td>Giveaway cards</td><td id="oGCards"></td></tr>
+          <tr class="indent"><td>Supplies (<span id="oPkgs">0</span> packages)</td><td id="oSup"></td></tr>
+          <tr class="indent"><td>Paid promotion</td><td id="oPromo"></td></tr>
+          <tr class="total"><td>Profit before income tax</td><td id="oProfit2"></td></tr>
+        </table>
+      </section>
+
+      <section>
+        <h2>What the buyer sees</h2>
+        <table>
+          <tr><td>Market value of the whole pool</td><td id="oPool"></td></tr>
+          <tr><td>Average market value per spot</td><td id="oAvgVal"></td></tr>
+          <tr><td>Average value as % of spot price</td><td id="oValPct"></td></tr>
+          <tr><td>One-spot buyer pays in total<small style="display:block;color:var(--muted)">Spot + shipping + sales tax</small></td><td id="oAllIn"></td></tr>
+          <tr><td>Average value as % of that total</td><td id="oValAllIn"></td></tr>
+          <tr><td>Odds a spot is a high-ticket card</td><td id="oOdds"></td></tr>
+          <tr><td>Shipping all buyers pay (not yours)</td><td id="oShip"></td></tr>
+          <tr><td>Sales tax all buyers pay (not yours)</td><td id="oTax"></td></tr>
+        </table>
+      </section>
+
+      <section>
+        <h2>Break-even and tax set-aside</h2>
+        <table>
+          <tr><td>Break-even price per spot</td><td id="oBePrice"></td></tr>
+          <tr><td>Spots you must sell at this price to break even</td><td id="oBeSpots"></td></tr>
+          <tr><td>Self-employment tax (15.3%)</td><td id="oSe"></td></tr>
+          <tr><td>Federal income tax</td><td id="oFed"></td></tr>
+          <tr><td>Idaho income tax</td><td id="oId"></td></tr>
+          <tr class="total"><td>Left after setting tax aside</td><td id="oAfter"></td></tr>
+        </table>
+        <p class="foot">Income tax lines are rough estimates for a single owner. Sales tax is $0 to you: Whatnot charges it to the buyer and remits it.</p>
+      </section>
+
+      <section class="note">
+        <strong>Check before your first show</strong>
+        <ul>
+          <li>Whatnot treats this format as a "Surprise Set". Its rules say you cannot state the floor, ceiling or average value, and cannot present cards as prizes or sell "a chance at" a card.</li>
+          <li>You must list all 100 cards, show every card on camera, and sell exactly as many spots as cards.</li>
+          <li>Idaho law defines a lottery as distributing property by chance to people who paid for the chance. Ask a lawyer whether this format is covered.</li>
+          <li>The envelope option only applies to shipments of 5 cards or fewer worth $20 or less, and pays out 10 days after the label is made.</li>
+          <li>Rates came from search excerpts of Whatnot's help pages, not a full read. Confirm them in Seller Hub.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+const GROUND = [[4, 4.47], [8, 4.85], [12, 5.25], [16, 6.75], [80, 7.75]]; // oz ceiling, buyer price (effective 2026-07-31)
+const ENVELOPE = [[1, 0.78], [2, 1.09], [3, 1.39]];
+const ids = ["spots","price","sell","buyers","hits","hitVal","floorVal","costPct","shipMode","supPkg","supCard",
+  "gCount","gShip","gCard","promo","comm","procPct","procFix","taxRate","fedPct","idPct"];
+const el = id => document.getElementById(id);
+const num = id => { const v = parseFloat(el(id).value); return isFinite(v) ? v : 0; };
+const money = v => (v < 0 ? "-$" : "$") + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pct = v => isFinite(v) ? v.toFixed(1) + "%" : "n/a";
+
+// Whatnot bills cards as 1 oz for the first card plus 0.5 oz for each extra one.
+function shipFor(cards, price, mode) {
+  if (cards <= 0) return 0;
+  const oz = 1 + 0.5 * (cards - 1);
+  if (mode === "env" && cards <= 5 && oz <= 3 && cards * price <= 20) {
+    for (const [max, rate] of ENVELOPE) if (oz <= max) return rate;
+  }
+  for (const [max, rate] of GROUND) if (oz <= max) return rate;
+  return 9.69;
+}
+
+function model(p, priceOverride, soldOverride) {
+  const price = priceOverride ?? p.price;
+  const sold = soldOverride ?? Math.round(p.spots * Math.min(100, Math.max(0, p.sell)) / 100);
+  const sales = sold * price;
+  const n = sold > 0 ? Math.max(1, Math.min(Math.round(p.buyers), sold)) : 0;
+  let ship = 0;
+  if (n > 0) {
+    const base = Math.floor(sold / n), extra = sold % n;
+    ship = extra * shipFor(base + 1, price, p.shipMode) + (n - extra) * shipFor(base, price, p.shipMode);
+  }
+  const tax = sales * p.taxRate / 100;
+  const comm = sales * p.comm / 100;
+  const procP = (sales + ship + tax) * p.procPct / 100;
+  const procF = sold * p.procFix;
+  const fees = comm + procP + procF;
+  const hits = Math.min(p.hits, p.spots);
+  const pool = hits * p.hitVal + (p.spots - hits) * p.floorVal;
+  const avgVal = p.spots > 0 ? pool / p.spots : 0;
+  const cards = sold * avgVal * p.costPct / 100;
+  const gShip = p.gCount * p.gShip, gCards = p.gCount * p.gCard;
+  const pkgs = n + p.gCount;
+  const supplies = pkgs * p.supPkg + Math.max(0, sold - n) * p.supCard;
+  const payout = sales - fees - gShip;
+  const profit = payout - cards - gCards - supplies - p.promo;
+  return { price, sold, sales, n, ship, tax, comm, procP, procF, fees, pool, avgVal, cards, gShip, gCards, pkgs, supplies, payout, profit, hits };
+}
+
+function run() {
+  const p = {};
+  ids.forEach(id => p[id] = id === "shipMode" ? el(id).value : num(id));
+  p.spots = Math.max(0, Math.round(p.spots));
+  const m = model(p);
+
+  const set = (id, v, neg) => { el(id).textContent = v; el(id).classList.toggle("neg", !!neg); };
+  set("oProfit", money(m.profit), m.profit < 0);
+  set("oProfit2", money(m.profit), m.profit < 0);
+  set("oMargin", m.sales > 0 ? pct(m.profit / m.sales * 100) : "n/a", m.profit < 0);
+  set("oFees", money(m.fees));
+  set("oFeePct", m.sales > 0 ? pct(m.fees / m.sales * 100) : "n/a");
+  set("oSold", m.sold);
+  set("oSales", money(m.sales));
+  set("oComm", money(-m.comm));
+  set("oProcP", money(-m.procP));
+  set("oProcF", money(-m.procF));
+  set("oGShip", money(-m.gShip));
+  set("oPayout", money(m.payout));
+  set("oCards", money(-m.cards));
+  set("oGCards", money(-m.gCards));
+  set("oPkgs", m.pkgs);
+  set("oSup", money(-m.supplies));
+  set("oPromo", money(-p.promo));
+
+  const oneShip = shipFor(1, m.price, p.shipMode);
+  const allIn = m.price + oneShip + m.price * p.taxRate / 100;
+  set("oPool", money(m.pool));
+  set("oAvgVal", money(m.avgVal));
+  set("oValPct", m.price > 0 ? pct(m.avgVal / m.price * 100) : "n/a");
+  set("oAllIn", money(allIn));
+  set("oValAllIn", allIn > 0 ? pct(m.avgVal / allIn * 100) : "n/a");
+  set("oOdds", p.spots > 0 ? pct(m.hits / p.spots * 100) : "n/a");
+  set("oShip", money(m.ship));
+  set("oTax", money(m.tax));
+
+  // Break-even price: bisection, since shipping (and so processing) depends on price.
+  let lo = 0, hi = 1000, be = null;
+  if (m.sold > 0 && model(p, hi).profit > 0) {
+    for (let i = 0; i < 50; i++) { const mid = (lo + hi) / 2; if (model(p, mid).profit >= 0) hi = mid; else lo = mid; }
+    be = hi;
+  }
+  set("oBePrice", be === null ? "n/a" : money(be));
+  let beSpots = null;
+  for (let s = 1; s <= p.spots; s++) { if (model(p, undefined, s).profit >= 0) { beSpots = s; break; } }
+  set("oBeSpots", beSpots === null ? "More than " + p.spots : beSpots + " of " + p.spots);
+
+  const se = m.profit > 0 ? m.profit * 0.9235 * 0.153 : 0;
+  const taxable = Math.max(0, m.profit - se / 2);
+  const fed = taxable * p.fedPct / 100, idt = taxable * p.idPct / 100;
+  set("oSe", money(-se));
+  set("oFed", money(-fed));
+  set("oId", money(-idt));
+  set("oAfter", money(m.profit - se - fed - idt), m.profit - se - fed - idt < 0);
+}
+
+ids.forEach(id => el(id).addEventListener("input", run));
+run();
+</script>
+</body>
+</html>
