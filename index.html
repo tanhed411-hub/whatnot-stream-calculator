@@ -34,13 +34,17 @@
   select { width: 168px; text-align: left; }
   input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
   details summary { cursor: pointer; font-weight: 600; font-size: .93rem; padding: 4px 0; }
+  details.info summary { font-weight: 400; padding: 0; }
+  tr.indent details.info summary { color: var(--muted); }
+  .exp { color: var(--muted); font-size: .84rem; padding: 6px 8px 4px 0; white-space: normal; max-width: 34em; }
+  .exp a { color: var(--accent); display: inline-block; margin-right: 8px; }
   .big { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 4px; }
   .stat { background: var(--accent-soft); border-radius: 10px; padding: 10px 12px; }
   .stat .k { font-size: .78rem; color: var(--muted); }
   .stat .v { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
   .neg { color: var(--bad); }
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  td { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: .93rem; }
+  td { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: .93rem; vertical-align: top; }
   td:last-child { text-align: right; white-space: nowrap; }
   tr.total td { font-weight: 700; border-bottom: 0; padding-top: 9px; }
   tr.indent td:first-child { padding-left: 14px; color: var(--muted); }
@@ -53,7 +57,7 @@
 <body>
 <main>
   <h1>Whatnot stream calculator</h1>
-  <p class="sub">Magic: The Gathering spots, selling from Idaho. Rates as researched December 2026; change any number.</p>
+  <p class="sub">Magic: The Gathering spots, selling from Idaho. Rates as researched December 2026; change any number. Tap any expense to see what it is and where the number comes from.</p>
 
   <div class="grid">
     <div>
@@ -112,15 +116,15 @@
         </div>
         <table>
           <tr><td>Sales (<span id="oSold">0</span> spots)</td><td id="oSales"></td></tr>
-          <tr class="indent"><td>Commission</td><td id="oComm"></td></tr>
-          <tr class="indent"><td>Processing, percentage part</td><td id="oProcP"></td></tr>
-          <tr class="indent"><td>Processing, per-sale part</td><td id="oProcF"></td></tr>
-          <tr class="indent"><td>Giveaway shipping</td><td id="oGShip"></td></tr>
+          <tr class="indent"><td><details class="info"><summary>Commission</summary><div class="exp">8% of each spot's final price. Shipping and sales tax are left out. This is the trading card rate for sellers under $15,000 in sales over four weeks. <a href="https://help.whatnot.com/hc/en-us/articles/4847069165965-Whatnot-seller-fees" target="_blank" rel="noopener">Whatnot seller fees</a></div></details></td><td id="oComm"></td></tr>
+          <tr class="indent"><td><details class="info"><summary>Processing, percentage part</summary><div class="exp">2.9% of everything the buyer pays: the spot, the shipping and the sales tax. <a href="https://help.whatnot.com/hc/en-us/articles/4847069165965-Whatnot-seller-fees" target="_blank" rel="noopener">Whatnot seller fees</a></div></details></td><td id="oProcP"></td></tr>
+          <tr class="indent"><td><details class="info"><summary>Processing, per-sale part</summary><div class="exp">$0.30 on every sale. Each spot is charged separately, even when one buyer's cards ship in one package. <a href="https://help.whatnot.com/hc/en-us/articles/4847069165965-Whatnot-seller-fees" target="_blank" rel="noopener">Whatnot seller fees</a></div></details></td><td id="oProcF"></td></tr>
+          <tr class="indent"><td><details class="info"><summary>Giveaway shipping</summary><div class="exp">Giveaways carry no commission or processing fee, but you pay the label: about $4.47 when it ships alone. This comes from a third-party guide, not Whatnot's own page. <a href="https://backstagelive.app/lite/guide/whatnot-shipping-for-sellers/" target="_blank" rel="noopener">Backstage shipping guide</a></div></details></td><td id="oGShip"></td></tr>
           <tr><td>Whatnot payout to you</td><td id="oPayout"></td></tr>
-          <tr class="indent"><td>Cost of the cards sold</td><td id="oCards"></td></tr>
-          <tr class="indent"><td>Giveaway cards</td><td id="oGCards"></td></tr>
-          <tr class="indent"><td>Supplies (<span id="oPkgs">0</span> packages)</td><td id="oSup"></td></tr>
-          <tr class="indent"><td>Paid promotion</td><td id="oPromo"></td></tr>
+          <tr class="indent"><td><details class="info"><summary>Cost of the cards sold</summary><div class="exp">What you paid for the cards that sold: the pool's market value times your "what you pay" percentage. For income tax, card cost is deducted when the card sells. <a href="https://www.irs.gov/instructions/i1040sc" target="_blank" rel="noopener">IRS Schedule C instructions</a></div></details></td><td id="oCards"></td></tr>
+          <tr class="indent"><td><details class="info"><summary>Giveaway cards</summary><div class="exp">Your cost for the cards you give away. Idaho may also charge 6% use tax on that cost; this calculator leaves that out. <a href="https://tax.idaho.gov/taxes/sales-use/use-tax/online-guide/" target="_blank" rel="noopener">Idaho use tax guide</a></div></details></td><td id="oGCards"></td></tr>
+          <tr class="indent"><td><details class="info"><summary>Supplies (<span id="oPkgs">0</span> packages)</summary><div class="exp">A penny sleeve, toploader, bubble mailer and label: about $0.35 for a one-card package and $0.13 for each extra card. <a href="https://www.bcwsupplies.com/200-count-card-sleeve-and-toploader-combo-pack" target="_blank" rel="noopener">Sleeve and toploader prices</a> <a href="https://www.webstaurantstore.com/lavex-packaging-self-sealing-kraft-bubble-mailer-000-4-x-8-case/442KBM000S.html" target="_blank" rel="noopener">Bubble mailer prices</a></div></details></td><td id="oSup"></td></tr>
+          <tr class="indent"><td><details class="info"><summary>Paid promotion</summary><div class="exp">Optional. Whatnot's Promote tools let you pay to show your stream to more viewers, on a budget you set. <a href="https://help.whatnot.com/hc/en-us/articles/34443991672589-Promote-Tools" target="_blank" rel="noopener">Whatnot Promote Tools</a></div></details></td><td id="oPromo"></td></tr>
           <tr class="total"><td>Profit before income tax</td><td id="oProfit2"></td></tr>
         </table>
       </section>
@@ -134,8 +138,8 @@
           <tr><td>One-spot buyer pays in total<small style="display:block;color:var(--muted)">Spot + shipping + sales tax</small></td><td id="oAllIn"></td></tr>
           <tr><td>Average value as % of that total</td><td id="oValAllIn"></td></tr>
           <tr><td>Odds a spot is a high-ticket card</td><td id="oOdds"></td></tr>
-          <tr><td>Shipping all buyers pay (not yours)</td><td id="oShip"></td></tr>
-          <tr><td>Sales tax all buyers pay (not yours)</td><td id="oTax"></td></tr>
+          <tr><td><details class="info"><summary>Shipping all buyers pay (not yours)</summary><div class="exp">The buyer pays $4.47 for a tracked package up to 4 oz, then $4.85, $5.25 and $6.75 up to 1 lb. Whatnot counts 1 oz for the first card and 0.5 oz for each extra, so one charge covers about 7 cards. The envelope option is $0.78 to $1.39 for up to 5 cards worth $20 or less. <a href="https://help.whatnot.com/hc/en-us/articles/46768886074765-Shipping-for-sellers-in-the-US" target="_blank" rel="noopener">Shipping for US sellers</a> <a href="https://help.whatnot.com/hc/en-us/articles/23014988889229-USPS-First-Class-Mail-Letter-FCML-shipping-for-sellers" target="_blank" rel="noopener">Envelope option</a></div></details></td><td id="oShip"></td></tr>
+          <tr><td><details class="info"><summary>Sales tax all buyers pay (not yours)</summary><div class="exp">Whatnot adds sales tax to the buyer's total and sends it to the state. It never reaches your payout. Your only cost is the 2.9% processing fee on it. <a href="https://help.whatnot.com/hc/en-us/articles/360061196012-U-S-Sales-Tax-Collection-on-Whatnot" target="_blank" rel="noopener">Whatnot sales tax collection</a> <a href="https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH36/SECT63-3620E/" target="_blank" rel="noopener">Idaho Code 63-3620E</a></div></details></td><td id="oTax"></td></tr>
         </table>
       </section>
 
@@ -144,9 +148,9 @@
         <table>
           <tr><td>Break-even price per spot</td><td id="oBePrice"></td></tr>
           <tr><td>Spots you must sell at this price to break even</td><td id="oBeSpots"></td></tr>
-          <tr><td>Self-employment tax (15.3%)</td><td id="oSe"></td></tr>
-          <tr><td>Federal income tax</td><td id="oFed"></td></tr>
-          <tr><td>Idaho income tax</td><td id="oId"></td></tr>
+          <tr><td><details class="info"><summary>Self-employment tax (15.3%)</summary><div class="exp">Social Security and Medicare for the self-employed: 15.3% of 92.35% of your profit. <a href="https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes" target="_blank" rel="noopener">IRS self-employment tax</a></div></details></td><td id="oSe"></td></tr>
+          <tr><td><details class="info"><summary>Federal income tax</summary><div class="exp">Your bracket times your profit, after subtracting half of the self-employment tax. A single-owner LLC's profit goes on the owner's own return. <a href="https://www.irs.gov/businesses/small-businesses-self-employed/limited-liability-company-llc" target="_blank" rel="noopener">IRS on LLCs</a></div></details></td><td id="oFed"></td></tr>
+          <tr><td><details class="info"><summary>Idaho income tax</summary><div class="exp">Idaho's flat 5.3% rate on the same profit. <a href="https://tax.idaho.gov/taxes/income-tax/individual-income/individual-income-tax-rate-schedule/" target="_blank" rel="noopener">Idaho income tax rates</a></div></details></td><td id="oId"></td></tr>
           <tr class="total"><td>Left after setting tax aside</td><td id="oAfter"></td></tr>
         </table>
         <p class="foot">Income tax lines are rough estimates for a single owner. Sales tax is $0 to you: Whatnot charges it to the buyer and remits it.</p>
